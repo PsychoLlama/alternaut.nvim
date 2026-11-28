@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `package.nix` and a flake overlay (`overlays.default`) build the plugin with
+  the caller's nixpkgs, sparing them a second package set to evaluate.
+
 ## [0.8.0] - 2026-02-01
 
 ### Added

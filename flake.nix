@@ -19,23 +19,19 @@
       eachSystem = lib.flip lib.mapAttrs (
         lib.genAttrs (import systems) (system: nixpkgs.legacyPackages.${system})
       );
+
+      package = pkgs: pkgs.callPackage ./package.nix { version = self.shortRev or "latest"; };
     in
 
     {
-      packages = eachSystem (
-        system: pkgs: rec {
-          default = alternaut-nvim;
+      overlays.default = final: prev: {
+        vimPlugins = prev.vimPlugins.extend (_: _: { alternaut-nvim = package final; });
+      };
 
-          alternaut-nvim = pkgs.vimUtils.buildVimPlugin {
-            pname = "alternaut.nvim";
-            version = self.shortRev or "latest";
-            src = lib.fileset.toSource {
-              root = ./.;
-              fileset = lib.fileset.difference ./. (
-                lib.fileset.fileFilter (file: lib.hasSuffix "_spec.lua" file.name) ./.
-              );
-            };
-          };
+      packages = eachSystem (
+        _: pkgs: rec {
+          default = alternaut-nvim;
+          alternaut-nvim = package pkgs;
         }
       );
 
